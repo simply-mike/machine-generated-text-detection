@@ -24,8 +24,9 @@ and tokenizer through Hugging Face or its local cache.
 
 The default checkpoint path is
 `checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt`.
-Train it as described below, or set `CHECKPOINT_PATH` and `MODEL_NAME` before
-starting the API. See [`models/README.md`](models/README.md) for the file format.
+Train it as described below or set `CHECKPOINT_PATH` before starting the API.
+The API reads the encoder name and token limit from the checkpoint metadata.
+See [`models/README.md`](models/README.md) for overrides and the file format.
 
 ## Usage
 
@@ -74,13 +75,14 @@ run `tensorboard --logdir runs/task7` from the repository root.
 
 The experiments use 12,000 original training samples and 3,000 validation
 samples. Long-text splitting expands the training data to 204,274 fragments.
-Each classifier uses mean pooling over non-padding tokens and an MLP head.
-The processed setup adds text cleaning, label smoothing, and staged fine-tuning.
+Each classifier uses mean pooling over non-padding tokens, an MLP head, and
+staged fine-tuning. The processed setup adds text cleaning, long-text splitting,
+and label smoothing for training.
 
 The best run, `mdeberta_processed_article`, achieved **0.7757 F1** and
-**0.7627 accuracy** on validation. The service truncates inputs to its configured
-token limit, so its handling of long texts differs from the training pipeline.
-See the [full experiment comparison](reports/results.md).
+**0.7627 accuracy** on validation. The notebook and API share the classifier
+and text normalization code. Both validation and serving clean each text and
+truncate it to the configured token limit. See the [full experiment comparison](reports/results.md).
 
 ## Project structure
 

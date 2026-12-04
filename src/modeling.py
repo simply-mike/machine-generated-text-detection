@@ -3,6 +3,9 @@ from torch import nn
 from transformers import AutoModel
 
 
+LABEL_NAMES = {0: "human", 1: "machine"}
+
+
 def mean_pool(last_hidden_state: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
     mask = attention_mask.unsqueeze(-1).type_as(last_hidden_state)
     masked_hidden = last_hidden_state * mask

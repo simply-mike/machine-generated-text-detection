@@ -20,10 +20,17 @@ The notebook writes `best_model.pt` during training. The checkpoint contains:
 - `max_length`
 - `dropout`
 
-The FastAPI service reads the encoder from `MODEL_NAME` and the checkpoint from `CHECKPOINT_PATH`.
-By default it expects:
+Set `CHECKPOINT_PATH` to load a different checkpoint. For notebook-generated
+checkpoints, the service uses the saved encoder, token limit, and dropout.
+`MODEL_NAME` can select an encoder for older state-dict-only files and must
+match the encoder saved in the checkpoint when present. `MAX_LENGTH` and
+`DROPOUT` override the saved values when set.
+
+The defaults for state-dict-only checkpoints are:
 
 ```text
 MODEL_NAME=microsoft/mdeberta-v3-base
 CHECKPOINT_PATH=checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt
+MAX_LENGTH=256
+DROPOUT=0.2
 ```

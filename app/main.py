@@ -7,14 +7,14 @@ from app.schemas import PredictionRequest, PredictionResponse
 from src.inference import TextDetectionModel
 
 
-MODEL_NAME = os.getenv("MODEL_NAME", "microsoft/mdeberta-v3-base")
+MODEL_NAME = os.getenv("MODEL_NAME")
 CHECKPOINT_PATH = os.getenv(
     "CHECKPOINT_PATH",
     os.getenv("MODEL_PATH", "checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt"),
 )
 DEVICE = os.getenv("DEVICE")
-MAX_LENGTH = int(os.getenv("MAX_LENGTH", "256"))
-DROPOUT = float(os.getenv("DROPOUT", "0.2"))
+MAX_LENGTH = os.getenv("MAX_LENGTH")
+DROPOUT = os.getenv("DROPOUT")
 
 app = FastAPI(
     title="Machine-Generated Text Detection API",
@@ -29,8 +29,8 @@ def get_model() -> TextDetectionModel:
         model_name=MODEL_NAME,
         checkpoint_path=CHECKPOINT_PATH,
         device=DEVICE,
-        max_length=MAX_LENGTH,
-        dropout=DROPOUT,
+        max_length=int(MAX_LENGTH) if MAX_LENGTH is not None else None,
+        dropout=float(DROPOUT) if DROPOUT is not None else None,
     )
 
 

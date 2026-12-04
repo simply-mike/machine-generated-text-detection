@@ -5,8 +5,11 @@ from typing import Any
 import torch
 from transformers import AutoTokenizer
 
-from src.modeling import EncoderClassifier
+from src.modeling import LABEL_NAMES, EncoderClassifier
 from src.preprocessing import clean_text
+
+
+DEFAULT_MODEL_NAME = "microsoft/mdeberta-v3-base"
 
 
 @dataclass(frozen=True)
@@ -26,15 +29,13 @@ class TextDetectionModel:
 
     def __init__(
         self,
-        model_name: str,
+        model_name: str | None,
         checkpoint_path: str,
         device: str | None = None,
-        max_length: int = 256,
-        dropout: float = 0.2,
+        max_length: int | None = None,
+        dropout: float | None = None,
     ):
-        self.model_name = model_name
         self.checkpoint_path = Path(checkpoint_path)
-        self.max_length = max_length
 
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -45,13 +46,18 @@ class TextDetectionModel:
 
         state_dict, metadata = self._load_checkpoint(self.checkpoint_path)
         checkpoint_model_name = metadata.get("model_name")
-        if checkpoint_model_name and checkpoint_model_name != model_name:
+        if model_name is not None and checkpoint_model_name and checkpoint_model_name != model_name:
             raise ValueError(
                 f"Checkpoint was trained with {checkpoint_model_name!r}, but MODEL_NAME is {model_name!r}"
             )
+        if "label_names" in metadata and metadata["label_names"] != LABEL_NAMES:
+            raise ValueError("Checkpoint label order must be 0=human, 1=machine.")
 
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
-        self.model = EncoderClassifier(model_name=model_name, dropout=dropout)
+        self.model_name = model_name or checkpoint_model_name or DEFAULT_MODEL_NAME
+        self.max_length = max_length if max_length is not None else metadata.get("max_length", 256)
+        dropout = dropout if dropout is not None else metadata.get("dropout", 0.2)
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+        self.model = EncoderClassifier(model_name=self.model_name, dropout=dropout)
         self.model.load_state_dict(state_dict)
         self.model.to(self.device)
         self.model.eval()
@@ -73,7 +79,7 @@ class TextDetectionModel:
         probabilities = torch.softmax(logits, dim=-1)[0].cpu().tolist()
 
         probability_human, probability_machine = self._postprocess_probabilities(probabilities)
-        label = "machine" if probability_machine >= 0.5 else "human"
+        label = LABEL_NAMES[int(logits.argmax(dim=-1).item())]
 
         return Prediction(
             label=label,
@@ -90,10 +96,7 @@ class TextDetectionModel:
 
     @staticmethod
     def _load_checkpoint(checkpoint_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-        try:
-            checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-        except TypeError:
-            checkpoint = torch.load(checkpoint_path, map_location="cpu")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
 
         metadata: dict[str, Any] = {}
         if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
