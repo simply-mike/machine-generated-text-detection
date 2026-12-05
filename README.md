@@ -93,3 +93,4 @@ truncate it to the configured token limit. See the [full experiment comparison](
 | [`data/README.md`](data/README.md) and [`models/README.md`](models/README.md) | Dataset and checkpoint requirements |
 | [`examples/request.json`](examples/request.json) | Sample prediction request |
 | [`reports/results.md`](reports/results.md) | Validation metrics and experiment comparison |
+| [`reports/document-benchmark.md`](reports/document-benchmark.md) | Held-out threshold and document-length experiment |
