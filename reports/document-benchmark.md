@@ -17,7 +17,7 @@ text-label pairs match the organizers' gold file.
 Use the [dataset setup](../data/README.md), then run from the project root.
 
 ```bash
-python -m src.benchmark
+uv run --locked python -m src.benchmark
 ```
 
 The published run used Python 3.12 and scikit-learn 1.10.0.
@@ -58,7 +58,7 @@ With a trained checkpoint, the evaluator compares truncation and overlapping
 token windows by averaging logit margins per document.
 
 ```bash
-python -m src.benchmark --checkpoint-only \
+uv run --locked python -m src.benchmark --checkpoint-only \
   --checkpoint checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt
 ```
 

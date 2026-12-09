@@ -1,5 +1,11 @@
 # Machine-Generated Text Detection
 
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![uv locked](https://img.shields.io/badge/uv-locked-6E56CF?style=flat-square&logo=uv&logoColor=white)
+![Ruff 0.17.7](https://img.shields.io/badge/Ruff-0.17.7-316DCA?style=flat-square&logo=ruff&logoColor=white)
+![FastAPI 0.168.0](https://img.shields.io/badge/FastAPI-0.168.0-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Transformers 5.27.1](https://img.shields.io/badge/Transformers-5.27.1-D99000?style=flat-square&logo=huggingface&logoColor=white)
+
 ## Overview
 
 Multilingual binary classification experiments for SemEval 2024 Task 8,
@@ -8,13 +14,11 @@ MiniLM. A FastAPI service exposes inference from a saved classifier checkpoint.
 
 ## Quick start
 
-Requires Python 3.12. Run these commands from the repository root.
+Requires Python 3.12 and uv. Run these commands from the repository root.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv sync --locked
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open the [local API docs](http://127.0.0.1:8000/docs). The health endpoint works
@@ -61,15 +65,13 @@ Place the SemEval multilingual train and development JSONL files as specified in
 [`data/README.md`](data/README.md). From the repository root, open the notebook.
 
 ```bash
-jupyter notebook notebooks/machine_generated_text_detection.ipynb
+uv run --locked jupyter notebook notebooks/machine_generated_text_detection.ipynb
 ```
 
-Use the Python kernel from `.venv`. The notebook uses paths relative to the
-repository root. If `%pwd` shows the `notebooks/` directory, run `%cd ..`
-in a new first cell, then run the notebook in order.
+Use the Python 3 kernel from `.venv` and run the notebook cells in order.
 
 The notebook saves the best checkpoint from each run. To inspect the logs,
-run `tensorboard --logdir runs/task7` from the repository root.
+run `uv run --locked tensorboard --logdir runs/task7` from the repository root.
 
 ## Results
 
@@ -84,12 +86,19 @@ The best run, `mdeberta_processed_article`, achieved **0.7757 F1** and
 and text normalization code. Both validation and serving clean each text and
 truncate it to the configured token limit. See the [full experiment comparison](reports/results.md).
 
+## Checks
+
+```bash
+uv run --locked ruff check
+uv run --locked python -m unittest discover -s tests -v
+```
+
 ## Project structure
 
 | Path | Purpose |
 | --- | --- |
 | [`notebooks/`](notebooks/) | Training and validation experiments |
-| [`app/`](app/) and [`src/`](src/) | FastAPI routes, model, preprocessing, and inference |
+| [`src/app/`](src/app/) and [`src/`](src/) | FastAPI routes, model, preprocessing, and inference |
 | [`data/README.md`](data/README.md) and [`models/README.md`](models/README.md) | Dataset and checkpoint requirements |
 | [`examples/request.json`](examples/request.json) | Sample prediction request |
 | [`reports/results.md`](reports/results.md) | Validation metrics and experiment comparison |

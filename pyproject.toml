@@ -1,0 +1,43 @@
+[project]
+name = "machine-generated-text-detection"
+version = "0.1.0"
+description = "Multilingual SemEval text classification and inference API."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "numpy",
+    "pandas",
+    "pydantic",
+    "scikit-learn",
+    "sentencepiece",
+    "torch",
+    "transformers",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = [
+    "jupyter",
+    "ruff>=0.17.7",
+    "tensorboard",
+    "tqdm",
+]
+
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app", "src"]
+
+[tool.setuptools.package-dir]
+app = "src/app"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

@@ -1,6 +1,7 @@
 # Data and generated artifacts
 data/*
 !data/README.md
+/SemEval2024-task8/
 runs/
 checkpoints/
 outputs/
@@ -18,6 +19,7 @@ models/*
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
 .pytest_cache/
 
 # Notebooks

@@ -8,7 +8,6 @@ from transformers import AutoTokenizer
 from src.modeling import LABEL_NAMES, EncoderClassifier
 from src.preprocessing import clean_text
 
-
 DEFAULT_MODEL_NAME = "microsoft/mdeberta-v3-base"
 
 

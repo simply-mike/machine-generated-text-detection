@@ -6,7 +6,6 @@ from fastapi import FastAPI, HTTPException
 from app.schemas import PredictionRequest, PredictionResponse
 from src.inference import TextDetectionModel
 
-
 MODEL_NAME = os.getenv("MODEL_NAME")
 CHECKPOINT_PATH = os.getenv(
     "CHECKPOINT_PATH",

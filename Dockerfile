@@ -1,16 +1,18 @@
 FROM python:3.12-slim
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/uv
 
 WORKDIR /app
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH="/app/.venv/bin:$PATH"
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml uv.lock .python-version README.md ./
+RUN uv sync --locked --no-dev --no-install-project
 
-COPY app/ app/
 COPY src/ src/
-COPY models/README.md models/README.md
+RUN uv sync --locked --no-dev --no-editable
 
 EXPOSE 8000
 

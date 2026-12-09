@@ -2,7 +2,6 @@ import torch
 from torch import nn
 from transformers import AutoModel
 
-
 LABEL_NAMES = {0: "human", 1: "machine"}
 
 

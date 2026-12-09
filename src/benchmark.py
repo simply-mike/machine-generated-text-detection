@@ -1,11 +1,9 @@
-"""Evaluate document-level classifiers on the labelled SemEval multilingual splits."""
-
 import argparse
-from collections import Counter
 import json
-from pathlib import Path
 import random
 import sys
+from collections import Counter
+from pathlib import Path
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -15,8 +13,10 @@ from sklearn.pipeline import make_pipeline
 
 from src.preprocessing import clean_text
 
-
-DATA = Path("SemEval2024-task8/subtaskA/data")
+DATA = Path("data/semeval")
+LEGACY_DATA = Path("SemEval2024-task8/subtaskA/data")
+if not DATA.is_dir() and LEGACY_DATA.is_dir():
+    DATA = LEGACY_DATA
 CHAR_BUDGET = 2048
 
 
@@ -177,7 +177,7 @@ def checkpoint_scores(model, examples: list[dict], aggregation: str, batch_size:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Evaluate document-level classifiers on the labelled SemEval multilingual splits.")
     parser.add_argument("--train", type=Path, default=DATA / "subtaskA_train_multilingual.jsonl")
     parser.add_argument("--dev", type=Path, default=DATA / "subtaskA_dev_multilingual.jsonl")
     parser.add_argument("--test", type=Path, default=DATA / "subtaskA_multilingual.jsonl")
