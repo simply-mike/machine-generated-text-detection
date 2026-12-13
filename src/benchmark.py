@@ -11,12 +11,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import make_pipeline
 
+from src.config import DATA
 from src.preprocessing import clean_text
 
-DATA = Path("data/semeval")
-LEGACY_DATA = Path("SemEval2024-task8/subtaskA/data")
-if not DATA.is_dir() and LEGACY_DATA.is_dir():
-    DATA = LEGACY_DATA
 CHAR_BUDGET = 2048
 
 

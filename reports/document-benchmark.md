@@ -59,7 +59,7 @@ token windows by averaging logit margins per document.
 
 ```bash
 uv run --locked python -m src.benchmark --checkpoint-only \
-  --checkpoint checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt
+  --checkpoint checkpoints/text-detection/mdeberta_processed_article/best_model.pt
 ```
 
 Both scoring modes were checked with a small local checkpoint. The original

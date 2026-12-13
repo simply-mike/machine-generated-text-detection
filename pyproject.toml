@@ -11,12 +11,13 @@ dependencies = [
     "pydantic",
     "scikit-learn",
     "sentencepiece",
-    "torch",
     "transformers",
     "uvicorn[standard]",
 ]
 
 [dependency-groups]
+cpu = ["torch"]
+cuda = ["torch; sys_platform == 'linux'"]
 dev = [
     "jupyter",
     "ruff>=0.17.7",
@@ -33,6 +34,26 @@ packages = ["app", "src"]
 
 [tool.setuptools.package-dir]
 app = "src/app"
+
+[tool.uv]
+default-groups = ["cpu", "dev"]
+conflicts = [[{ group = "cpu" }, { group = "cuda" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", group = "cpu", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cuda", group = "cuda", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
 
 [tool.ruff]
 line-length = 100

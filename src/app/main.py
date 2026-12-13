@@ -4,12 +4,16 @@ from functools import lru_cache
 from fastapi import FastAPI, HTTPException
 
 from app.schemas import PredictionRequest, PredictionResponse
+from src.config import DEFAULT_CHECKPOINT, LEGACY_CHECKPOINT
 from src.inference import TextDetectionModel
 
 MODEL_NAME = os.getenv("MODEL_NAME")
+default_checkpoint = DEFAULT_CHECKPOINT
+if not default_checkpoint.is_file() and LEGACY_CHECKPOINT.is_file():
+    default_checkpoint = LEGACY_CHECKPOINT
 CHECKPOINT_PATH = os.getenv(
     "CHECKPOINT_PATH",
-    os.getenv("MODEL_PATH", "checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt"),
+    os.getenv("MODEL_PATH", str(default_checkpoint)),
 )
 DEVICE = os.getenv("DEVICE")
 MAX_LENGTH = os.getenv("MAX_LENGTH")

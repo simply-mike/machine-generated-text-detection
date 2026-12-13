@@ -27,7 +27,7 @@ the repository's `EncoderClassifier` and access to the matching base model
 and tokenizer through Hugging Face or its local cache.
 
 The default checkpoint path is
-`checkpoints/task7/article_style/mdeberta_processed_article/best_model.pt`.
+`checkpoints/text-detection/mdeberta_processed_article/best_model.pt`.
 Train it as described below or set `CHECKPOINT_PATH` before starting the API.
 The API reads the encoder name and token limit from the checkpoint metadata.
 See [`models/README.md`](models/README.md) for overrides and the file format.
@@ -50,7 +50,7 @@ curl -fsS http://127.0.0.1:8000/predict \
 
 ### Docker
 
-With the checkpoint under `checkpoints/`, build the image and mount the weights.
+The Docker image uses CPU PyTorch. Build it and mount the local checkpoint directory.
 
 ```bash
 docker build -t text-detection-api .
@@ -62,16 +62,25 @@ docker run --rm -p 127.0.0.1:8000:8000 \
 ## Reproduce training
 
 Place the SemEval multilingual train and development JSONL files as specified in
-[`data/README.md`](data/README.md). From the repository root, open the notebook.
+[the dataset setup](data/README.md). Train the default mDeBERTa configuration from
+the repository root.
 
 ```bash
-uv run --locked jupyter notebook notebooks/machine_generated_text_detection.ipynb
+uv run --locked python -m src.training
 ```
 
-Use the Python 3 kernel from `.venv` and run the notebook cells in order.
+Use `--experiment all` to run all six encoder and preprocessing combinations.
+Training writes the selected checkpoint to `checkpoints/text-detection/`,
+TensorBoard events to `runs/text-detection/`, and validation metrics to
+`outputs/text-detection/metrics.csv`.
 
-The notebook saves the best checkpoint from each run. To inspect the logs,
-run `uv run --locked tensorboard --logdir runs/task7` from the repository root.
+On Linux, CUDA training uses the separate locked dependency group.
+
+```bash
+uv run --locked --no-group cpu --group cuda python -m src.training --device cuda
+```
+
+Inspect training results in the [report notebook](notebooks/text_detection_report.ipynb).
 
 ## Results
 
@@ -82,7 +91,7 @@ staged fine-tuning. The processed setup adds text cleaning, long-text splitting,
 and label smoothing for training.
 
 The best run, `mdeberta_processed_article`, achieved **0.7757 F1** and
-**0.7627 accuracy** on validation. The notebook and API share the classifier
+**0.7627 accuracy** on validation. The training command and API share the classifier
 and text normalization code. Both validation and serving clean each text and
 truncate it to the configured token limit. See the [full experiment comparison](reports/results.md).
 
@@ -97,7 +106,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 | Path | Purpose |
 | --- | --- |
-| [`notebooks/`](notebooks/) | Training and validation experiments |
+| [`src/training.py`](src/training.py) | Encoder training and dev checkpoint selection |
 | [`src/app/`](src/app/) and [`src/`](src/) | FastAPI routes, model, preprocessing, and inference |
 | [`data/README.md`](data/README.md) and [`models/README.md`](models/README.md) | Dataset and checkpoint requirements |
 | [`examples/request.json`](examples/request.json) | Sample prediction request |
