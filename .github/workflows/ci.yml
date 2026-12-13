@@ -50,7 +50,7 @@ jobs:
         run: |
           container=$(docker run --detach --publish 127.0.0.1:8000:8000 text-detection:ci)
           trap 'docker rm --force "$container" >/dev/null' EXIT
-          if ! curl --fail --silent --show-error --retry 30 --retry-connrefused \
+          if ! curl --fail --silent --show-error --retry 45 --retry-all-errors \
             --retry-delay 1 --max-time 5 http://127.0.0.1:8000/health; then
             docker logs "$container"
             exit 1
