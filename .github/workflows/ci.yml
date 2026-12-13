@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  local-checks:
+    name: Local checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run Ruff
+        run: uv run --locked ruff check
+
+      - name: Run tests
+        run: uv run --locked python -m unittest discover -s tests -v
+
+  docker-smoke:
+    name: Docker health check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build CPU image
+        run: docker build -t text-detection:ci .
+
+      - name: Check API health
+        run: |
+          container=$(docker run --detach --publish 127.0.0.1:8000:8000 text-detection:ci)
+          trap 'docker rm --force "$container" >/dev/null' EXIT
+          if ! curl --fail --silent --show-error --retry 30 --retry-connrefused \
+            --retry-delay 1 --max-time 5 http://127.0.0.1:8000/health; then
+            docker logs "$container"
+            exit 1
+          fi

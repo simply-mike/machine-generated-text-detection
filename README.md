@@ -59,6 +59,9 @@ docker run --rm -p 127.0.0.1:8000:8000 \
   text-detection-api
 ```
 
+Published GitHub releases build the CPU image at
+`ghcr.io/simply-mike/machine-generated-text-detection` with the release tag.
+
 ## Reproduce training
 
 Place the SemEval multilingual train and development JSONL files as specified in
