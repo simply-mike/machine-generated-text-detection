@@ -12,6 +12,15 @@ Multilingual binary classification experiments for SemEval 2024 Task 8,
 Subtask A. The project compares XLM-RoBERTa, mDeBERTa-v3, and multilingual
 MiniLM. A FastAPI service exposes inference from a saved classifier checkpoint.
 
+## Use cases
+
+- **Review queue.** Use the API to prioritize submitted text for manual review.
+  Treat the output as a triage signal and keep authorship decisions with a
+  reviewer who can consider other evidence.
+- **Detector evaluation.** Use the benchmark to see how a score threshold
+  behaves across languages, sources, and document lengths before using it
+  in a review workflow.
+
 ## Quick start
 
 Requires Python 3.12 and uv. Run these commands from the repository root.
@@ -62,6 +71,23 @@ docker run --rm -p 127.0.0.1:8000:8000 \
 Published GitHub releases build the CPU image at
 `ghcr.io/simply-mike/machine-generated-text-detection` with the release tag.
 
+## How it works
+
+- [Training](src/training.py) compares base and processed setups. The processed
+  setup adds text cleaning, long-text splitting, and label smoothing. The
+  transformer encodes tokens, then the [classifier](src/modeling.py) averages
+  non-padding token vectors and passes the result through an MLP to produce
+  two logits. Fine-tuning proceeds in stages, and the checkpoint is selected
+  by F1 on the development split.
+- [Serving](src/inference.py) applies shared text cleaning and keeps the first
+  configured token window, which is 256 tokens by default. It returns the
+  highest-scoring label and the two softmax scores. The API field names say
+  `probability_*`, and the values should be interpreted as model scores.
+- The [document benchmark](reports/document-benchmark.md) tests what changes
+  when the model reads different parts of a document. It includes a character
+  TF-IDF and logistic regression baseline and can compare transformer
+  truncation with overlapping windows when given a trained checkpoint.
+
 ## Reproduce training
 
 Place the SemEval multilingual train and development JSONL files as specified in
@@ -87,16 +113,17 @@ Inspect training results in the [report notebook](notebooks/text_detection_repor
 
 ## Results
 
-The experiments use 12,000 original training samples and 3,000 validation
-samples. Long-text splitting expands the training data to 204,274 fragments.
-Each classifier uses mean pooling over non-padding tokens, an MLP head, and
-staged fine-tuning. The processed setup adds text cleaning, long-text splitting,
-and label smoothing for training.
+The historical transformer experiments use 12,000 original training samples
+and 3,000 validation samples. Long-text splitting expands the training data to
+204,274 fragments. The best run, `mdeberta_processed_article`, achieved
+**0.7757 F1** and **0.7627 accuracy** on validation. The original weights for
+that run are unavailable. [Full experiment comparison](reports/results.md)
 
-The best run, `mdeberta_processed_article`, achieved **0.7757 F1** and
-**0.7627 accuracy** on validation. The training command and API share the classifier
-and text normalization code. Both validation and serving clean each text and
-truncate it to the configured token limit. See the [full experiment comparison](reports/results.md).
+In the separate TF-IDF benchmark, a threshold targeting a 5% false-positive
+rate on development data flagged **22.53% of human texts** on the official
+test when the model read the first 2,048 characters. It detected **66.08% of
+machine texts** at that threshold. The report breaks these rates down by
+language, document length, and source. [Held-out benchmark](reports/document-benchmark.md)
 
 ## Checks
 
